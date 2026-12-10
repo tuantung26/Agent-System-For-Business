@@ -1,0 +1,10 @@
+.venv/
+.python/
+.uv-cache/
+.npm-cache/
+.demo/
+__pycache__/
+.next/
+node_modules/
+.env
+.env.local

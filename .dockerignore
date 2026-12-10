@@ -1,0 +1,13 @@
+.git
+.venv
+.python
+.uv-cache
+.npm-cache
+.demo
+.env
+.env.local
+**/.env
+**/.env.local
+**/__pycache__
+**/node_modules
+**/.next

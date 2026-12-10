@@ -1,0 +1,111 @@
+name: enterprise-assistant-demo
+
+x-mcp: &mcp
+  build:
+    context: .
+    dockerfile: infra/docker/mcp.Dockerfile
+  environment:
+    ASSISTANT_MCP_SECRET: ${ASSISTANT_MCP_SECRET:-compose-local-demo-secret}
+  volumes:
+    - assistant-data:/data
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      ASSISTANT_MCP_SECRET: ${ASSISTANT_MCP_SECRET:-compose-local-demo-secret}
+      ASSISTANT_POSTGRES_URL: postgresql://demo:demo@postgres:5432/assistant
+      ASSISTANT_MCP_HR_URL: http://mcp-hr:8100/mcp
+      ASSISTANT_MCP_IT_URL: http://mcp-it:8100/mcp
+      ASSISTANT_MCP_DOCUMENTS_URL: http://mcp-document:8100/mcp
+      ASSISTANT_MCP_DATABASE_URL: http://mcp-database:8100/mcp
+      ASSISTANT_MCP_EMAIL_URL: http://mcp-email:8100/mcp
+      ASSISTANT_MCP_CALENDAR_URL: http://mcp-calendar:8100/mcp
+    volumes:
+      - assistant-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mcp-hr:
+        condition: service_started
+      mcp-it:
+        condition: service_started
+      mcp-document:
+        condition: service_started
+      mcp-database:
+        condition: service_started
+      mcp-email:
+        condition: service_started
+      mcp-calendar:
+        condition: service_started
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ""
+  nginx:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [api, web]
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: assistant
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d assistant"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  mcp-hr:
+    <<: *mcp
+  mcp-it:
+    <<: *mcp
+    command: ["python", "-m", "mcp_servers.it_server.server", "--http"]
+  mcp-document:
+    <<: *mcp
+    command: ["python", "-m", "mcp_servers.document_server.server", "--http"]
+  mcp-database:
+    <<: *mcp
+    command: ["python", "-m", "mcp_servers.database_server.server", "--http"]
+  mcp-email:
+    <<: *mcp
+    command: ["python", "-m", "mcp_servers.email_server.server", "--http"]
+  mcp-calendar:
+    <<: *mcp
+    command: ["python", "-m", "mcp_servers.calendar_server.server", "--http"]
+  worker:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: infra/docker/worker.Dockerfile
+    volumes:
+      - assistant-data:/data
+      - ./tests/evaluation/datasets:/input:ro
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:12.1.1
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - ./infra/monitoring/grafana:/etc/grafana/provisioning:ro
+
+volumes:
+  assistant-data:
+  postgres-data:

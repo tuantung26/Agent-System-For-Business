@@ -1,0 +1,17 @@
+get_leave_balance: {server: hr, permission: hr}
+get_leave_policy: {server: hr, permission: hr}
+get_employee_profile: {server: hr, permission: hr}
+search_it_knowledge: {server: it, permission: it}
+get_ticket_status: {server: it, permission: it}
+create_ticket: {server: it, permission: it, approval: "Tạo ticket IT demo"}
+search_documents: {server: documents, permission: documents}
+list_documents: {server: documents, permission: documents}
+get_document: {server: documents, permission: documents}
+get_schema: {server: database, permission: reports}
+execute_readonly_query: {server: database, permission: reports}
+get_report: {server: database, permission: reports}
+search_emails: {server: email, permission: email}
+draft_email: {server: email, permission: email}
+send_email: {server: email, permission: email, approval: "Gửi email demo đến demo@example.test"}
+list_events: {server: calendar, permission: calendar}
+create_event: {server: calendar, permission: calendar, approval: "Tạo sự kiện lịch demo"}

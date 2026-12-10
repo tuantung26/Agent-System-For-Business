@@ -1,0 +1,11 @@
+[
+  {"message": "Tôi còn bao nhiêu ngày phép?", "agents": ["hr"]},
+  {"message": "VPN bị lỗi", "agents": ["it"]},
+  {"message": "Tra tài liệu về làm việc từ xa", "agents": ["rag"]},
+  {"message": "WFH mấy ngày một tuần?", "agents": ["rag"]},
+  {"message": "Xem báo cáo hoạt động", "agents": ["data"]},
+  {"message": "Gửi email: Tài liệu VPN đã xong", "agents": ["email"]},
+  {"message": "Xem lịch", "agents": ["email"]},
+  {"message": "Chào bạn", "agents": ["general"]},
+  {"message": "Xem ngày phép và báo cáo", "agents": ["hr", "data"]}
+]
