@@ -15,4 +15,5 @@ def pending_approval(state):
         "id": pending["id"],
         "description": pending["description"],
         "arguments": pending["call"]["arguments"],
+        "expires_at": pending.get("expires_at"),
     }
