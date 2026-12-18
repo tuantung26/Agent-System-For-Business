@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 
 from src.assistant.config.logging import configure_logging
-from src.assistant.config.settings import WEB_ORIGIN
+from src.assistant.config.settings import WEB_ORIGIN, validate_settings
 from src.assistant.db.session import initialize_db
 from src.assistant.graph.builder import build_graph
 from src.assistant.graph.checkpointer import open_checkpointer
@@ -21,6 +21,7 @@ from .middleware.request_context import request_context
 
 @asynccontextmanager
 async def lifespan(app):
+    validate_settings()
     configure_logging()
     initialize_db()
     seed_documents()
@@ -28,7 +29,11 @@ async def lifespan(app):
     app.state.login_window = (0, 0)
     async with open_checkpointer() as saver:
         app.state.chat = ChatService(build_graph(saver))
-        yield
+        app.state.ready = True
+        try:
+            yield
+        finally:
+            app.state.ready = False
 
 
 def create_app():

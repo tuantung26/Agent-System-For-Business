@@ -11,6 +11,7 @@ from src.assistant.memory.summarizer import summarize
 from src.assistant.observability.metrics import count_event
 from src.assistant.observability.tracing import record_stage
 from src.assistant.repositories.conversation import name_if_new
+from src.assistant.security.approval import is_valid_approval
 
 from .conversation import graph_config
 
@@ -54,7 +55,17 @@ class ChatService:
                 state = await self.graph.aget_state(config)
                 pending = pending_approval(state)
                 if decision is not None:
-                    if pending is None or pending["id"] != decision.approval_id:
+                    state_pending = state.values.get("pending")
+                    if (
+                        pending is None
+                        or state_pending is None
+                        or pending["id"] != decision.approval_id
+                        or not is_valid_approval(
+                            state_pending,
+                            state_pending["agent"],
+                            state_pending["call"],
+                        )
+                    ):
                         yield sse("error", {"message": "Yêu cầu phê duyệt đã hết hiệu lực."})
                         return
                     graph_input = Command(resume=decision.approved)
